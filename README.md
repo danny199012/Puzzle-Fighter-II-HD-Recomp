@@ -35,11 +35,63 @@ expected; the in-game screen scaling setting can be used if the bars bother you.
 
 ## Build
 
+### Windows
+
 ```
 cmake --build out\build\win-amd64-release
 ```
 
+### Linux
+
+Tested on Ubuntu 24.04 (x86-64). The game renders through Vulkan, so you need
+a working Vulkan driver (Mesa RADV/ANV, or the NVIDIA proprietary driver).
+
+1. Install the toolchain and the SDK's build dependencies:
+
+   ```bash
+   sudo apt install clang-20 lld-20 cmake ninja-build git autoconf nasm python3-venv \
+     libgtk-3-dev libx11-xcb-dev libxss-dev libvulkan-dev \
+     libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev libdecor-0-dev \
+     libasound2-dev libpulse-dev libpipewire-0.3-dev
+   ```
+
+2. Build and install the ReXGlue SDK at the revision this project was
+   generated with (`v0.10.0.24-dev.gbd833a2`) into `../rexglue/linux-amd64`,
+   which is where the Linux presets look for it:
+
+   ```bash
+   git clone https://github.com/rexglue/rexglue-sdk ../rexglue-sdk
+   cd ../rexglue-sdk
+   git checkout bd833a2
+   git submodule update --init --recursive --depth 1
+   cmake --preset linux-amd64 -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20 \
+     -DCMAKE_CONFIGURATION_TYPES=Release -DCMAKE_DEFAULT_BUILD_TYPE=Release \
+     -DCMAKE_CROSS_CONFIGS=Release -DCMAKE_DEFAULT_CONFIGS=Release \
+     -DCMAKE_INSTALL_PREFIX="$PWD/../rexglue/linux-amd64"
+   cmake --build out/build/linux-amd64 --config Release --target install
+   cd -
+   ```
+
+   To use an SDK installed somewhere else, pass
+   `-DCMAKE_PREFIX_PATH=/path/to/sdk` when configuring below.
+
+3. Place the extracted game data next to this repository, exactly as on
+   Windows (`../2B9E5C72730ECC3C082910C1530336A288DAA4F458_extracted/default.xex`).
+   The build re-runs codegen against `default.xex`, so it must be there.
+
+4. Configure and build:
+
+   ```bash
+   cmake --preset linux-amd64-release
+   cmake --build out/build/linux-amd64-release
+   ```
+
+   This produces `out/build/linux-amd64-release/puzzlefighter` with
+   `librexgpu-xenos.so` staged next to it.
+
 ## Run
+
+### Windows
 
 ```
 .\tools\run.ps1                 # interactive, 1280x720
@@ -47,6 +99,19 @@ cmake --build out\build\win-amd64-release
 .\tools\run.ps1 -Fullscreen
 .\tools\run.ps1 -Seconds 40 -Shot    # timed run, writes out\shot.png
 ```
+
+### Linux
+
+```bash
+tools/run.sh                         # interactive, 1280x720 window
+tools/run.sh --resolution 720p
+tools/run.sh --fullscreen
+tools/run.sh --seconds 40 --shot     # timed run, writes out/shot.png (needs xdotool + ImageMagick)
+```
+
+`PF_GAME_ROOT` and `PF_BUILD_DIR` override the game data and build
+directories. `tools/bringup.sh` is the Linux version of `tools/bringup.ps1`
+(set `REXGLUE` to the SDK's `bin/rexglue` if it is not on `PATH`).
 
 `tools\run_detached.cmd [seconds]` runs the same thing in a detached process,
 useful when the capture timer would otherwise outlive an interactive shell.

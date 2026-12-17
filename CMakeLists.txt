@@ -25,3 +25,24 @@ endif()
 # runtime (never linked), so TARGET_RUNTIME_DLLS misses it. Select it at launch
 # with --gpu_plugin xenos.
 rexglue_setup_target(puzzlefighter GPU_PLUGINS xenos)
+
+# Linux: the SDK gives the executable an $ORIGIN rpath but, unlike on Windows
+# and macOS, does not copy its shared runtime libraries next to it, so the
+# binary fails to start with "librexruntime.so: cannot open shared object
+# file". Stage them here. Target names differ between an installed SDK import
+# and an in-tree (REXSDK_DIR) build.
+if(UNIX AND NOT APPLE)
+    foreach(_pf_runtime_lib rex::runtime rexruntime rex::TracyClient TracyClient)
+        if(TARGET ${_pf_runtime_lib})
+            get_target_property(_pf_lib_type ${_pf_runtime_lib} TYPE)
+            if(_pf_lib_type STREQUAL "SHARED_LIBRARY")
+                add_custom_command(TARGET puzzlefighter POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        $<TARGET_FILE:${_pf_runtime_lib}>
+                        $<TARGET_FILE_DIR:puzzlefighter>
+                    VERBATIM
+                )
+            endif()
+        endif()
+    endforeach()
+endif()
