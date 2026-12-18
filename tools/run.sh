@@ -7,6 +7,7 @@
 #   tools/run.sh --resolution 720p       # guest mode + window preset
 #   tools/run.sh --seconds 30 --shot     # timed run, then screenshot
 #   tools/run.sh --fullscreen
+#   tools/run.sh -- --vulkan_device=0    # pass extra flags to the game
 #
 # Environment overrides:
 #   PF_BUILD_DIR   build directory (default: out/build/linux-<arch>-release,
@@ -20,8 +21,9 @@ seconds=0          # 0 = run until the window is closed
 fullscreen=0
 shot=0             # capture out/shot.png before exiting (needs xdotool + ImageMagick, X11/XWayland)
 trace=0            # verbose logging
+extra_args=()      # passed through to the game after --
 
-usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -31,6 +33,7 @@ while [[ $# -gt 0 ]]; do
         --shot)          shot=1; shift ;;
         --trace)         trace=1; shift ;;
         -h|--help)       usage 0 ;;
+        --)              shift; extra_args=("$@"); break ;;
         *) echo "Unknown option: $1" >&2; usage 1 ;;
     esac
 done
@@ -62,6 +65,7 @@ app_args=(
 # The SDK always boots game:\default.xex from the data root; fullscreen
 # defaults to on, so windowed mode has to be requested explicitly.
 if [[ $fullscreen -eq 1 ]]; then app_args+=(--fullscreen); else app_args+=(--no-fullscreen); fi
+app_args+=("${extra_args[@]}")
 
 echo "==> Launching puzzlefighter ($resolution)"
 cd "$build_dir"
