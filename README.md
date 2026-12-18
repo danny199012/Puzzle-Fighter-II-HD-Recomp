@@ -49,7 +49,8 @@ a working Vulkan driver (Mesa RADV/ANV, or the NVIDIA proprietary driver).
 1. Install the toolchain and the SDK's build dependencies:
 
    ```bash
-   sudo apt install clang-20 lld-20 cmake ninja-build git autoconf nasm python3-venv \
+   sudo apt install clang-20 lld-20 build-essential pkg-config cmake ninja-build git \
+     ca-certificates autoconf nasm python3-venv \
      libgtk-3-dev libx11-xcb-dev libxss-dev libvulkan-dev \
      libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev libdecor-0-dev \
      libasound2-dev libpulse-dev libpipewire-0.3-dev
@@ -89,6 +90,52 @@ a working Vulkan driver (Mesa RADV/ANV, or the NVIDIA proprietary driver).
 
    This produces `out/build/linux-amd64-release/puzzlefighter` with
    `librexgpu-xenos.so` staged next to it.
+
+Steps 2-4 (and extracting the package, below) are also wrapped up in one
+script: with the package copied next to this repository, run
+`tools/build-linux.sh`. It is safe to re-run and skips finished steps.
+
+### Bazzite and other immutable distros (Distrobox)
+
+Build inside an Ubuntu 24.04 Distrobox container and run the game on the
+host. Distrobox shares your home directory, so the build output is visible
+to both. Distrobox ships with Bazzite.
+
+1. Put the repository and the game package side by side, e.g. in `~/git/`:
+
+   ```
+   ~/git/Puzzle-Fighter-II-HD-Recomp/
+   ~/git/2B9E5C72730ECC3C082910C1530336A288DAA4F458
+   ```
+
+2. Create the container and enter it:
+
+   ```bash
+   distrobox create --name pf-build --image docker.io/library/ubuntu:24.04
+   distrobox enter pf-build
+   ```
+
+3. Inside it, install the dependencies (the `sudo apt install` line from
+   step 1 above, after `sudo apt update`), then build:
+
+   ```bash
+   cd ~/git/Puzzle-Fighter-II-HD-Recomp
+   tools/build-linux.sh
+   ```
+
+   The first run builds the SDK, which takes a while.
+
+4. Leave the container (`exit`) and run the game on the host, which has
+   your GPU driver:
+
+   ```bash
+   cd ~/git/Puzzle-Fighter-II-HD-Recomp
+   tools/run.sh
+   ```
+
+   If it fails to start on the host, run it from inside the container
+   instead, after `sudo apt install mesa-vulkan-drivers` there (with an
+   NVIDIA GPU, create the container with `--nvidia`).
 
 ## Extracting the game package
 
