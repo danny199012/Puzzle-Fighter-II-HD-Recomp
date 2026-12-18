@@ -24,7 +24,8 @@
             "binaryDir": "${sourceDir}/out/build/${presetName}",
             "cacheVariables": {
                 "CMAKE_C_COMPILER": "clang-20",
-                "CMAKE_CXX_COMPILER": "clang++-20"
+                "CMAKE_CXX_COMPILER": "clang++-20",
+                "CMAKE_PREFIX_PATH": "${sourceDir}/../rexglue/linux-amd64"
             },
             "condition": {
                 "type": "equals",
@@ -63,7 +64,8 @@
             "inherits": "linux-base",
             "cacheVariables": {
                 "CMAKE_C_FLAGS": "-march=armv8-a",
-                "CMAKE_CXX_FLAGS": "-march=armv8-a"
+                "CMAKE_CXX_FLAGS": "-march=armv8-a",
+                "CMAKE_PREFIX_PATH": "${sourceDir}/../rexglue/linux-arm64"
             }
         },
         {
