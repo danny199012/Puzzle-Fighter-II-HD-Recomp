@@ -78,6 +78,7 @@ a working Vulkan driver (Mesa RADV/ANV, or the NVIDIA proprietary driver).
 3. Place the extracted game data next to this repository, exactly as on
    Windows (`../2B9E5C72730ECC3C082910C1530336A288DAA4F458_extracted/default.xex`).
    The build re-runs codegen against `default.xex`, so it must be there.
+   To get it from your own console, see *Extracting the game package* below.
 
 4. Configure and build:
 
@@ -88,6 +89,33 @@ a working Vulkan driver (Mesa RADV/ANV, or the NVIDIA proprietary driver).
 
    This produces `out/build/linux-amd64-release/puzzlefighter` with
    `librexgpu-xenos.so` staged next to it.
+
+## Extracting the game package
+
+On an Xbox 360 the game is a single content package:
+
+```
+Hdd1:\Content\0000000000000000\5841086E\000D0000\2B9E5C72730ECC3C082910C1530336A288DAA4F458
+```
+
+(If it is not there, look under the profile folders, `Hdd1:\Content\E0000...`,
+or the same path on `Usb0:`.) If a folder named the same as the file with
+`.data` on the end sits beside it, copy that too and keep it next to the file.
+
+Copy the file to the folder that holds this repository, then build and run the
+bundled extractor. It uses the SDK's own package reader and needs only the
+configure step, not the game data:
+
+```bash
+cmake --preset linux-amd64-release
+cmake --build out/build/linux-amd64-release --target extract_package
+out/build/linux-amd64-release/extract_package \
+  ../2B9E5C72730ECC3C082910C1530336A288DAA4F458 \
+  ../2B9E5C72730ECC3C082910C1530336A288DAA4F458_extracted
+```
+
+It prints each file as it goes and warns if no `default.xex` came out at the
+top level. On ARM64, use the `linux-arm64-release` preset and build directory.
 
 ## Run
 

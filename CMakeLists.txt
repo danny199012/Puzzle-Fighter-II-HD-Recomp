@@ -46,3 +46,10 @@ if(UNIX AND NOT APPLE)
         endif()
     endforeach()
 endif()
+
+# Package extractor: unpacks the game's Xbox 360 content package into the
+# folder the manifest reads from. It does not depend on codegen, so it builds
+# before the game data exists:
+#   cmake --build <build dir> --target extract_package
+add_executable(extract_package EXCLUDE_FROM_ALL tools/extract_package.cpp)
+target_link_libraries(extract_package PRIVATE rex::runtime)
