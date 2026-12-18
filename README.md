@@ -209,3 +209,15 @@ misses. Each is reachable only via a computed branch, so codegen classifies it
 as a tail-call chunk of the preceding function and merges it away; the guest then
 traps at dispatch. Declaring the address as its own function (`parent = 0`)
 forces a real entry.
+
+The game reports the full XBLA license. The SDK's `license_mask` defaults to
+0, which the game reads as the trial ("Unlock Full Game" in the main menu,
+Training Mode locked), so `PuzzleFighterApp::OnPreSetup` sets every license
+bit unless `--license_mask` is given on the command line or in a config file.
+
+"Return to Arcade" ends the process. The game exits to the dashboard through
+`XamLoaderLaunchTitle` or `XamLoaderTerminateTitle`; the pinned SDK only stops
+the game's threads there, leaving the window open on a dead frame.
+`src/title_exit.cpp` defines both functions in the project, which takes
+precedence over the SDK's exports, and hard-exits the way closing the window
+does. No SDK change is needed, so prebuilt SDKs work too.

@@ -13,6 +13,7 @@ include(generated/rexglue.cmake)
 # Sources
 set(PUZZLEFIGHTER_SOURCES
     src/main.cpp
+    src/title_exit.cpp
 )
 
 if(WIN32)
