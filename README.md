@@ -137,8 +137,9 @@ tools/run.sh --fullscreen
 tools/run.sh --seconds 40 --shot     # timed run, writes out/shot.png (needs xdotool + ImageMagick)
 ```
 
-`PF_GAME_ROOT` and `PF_BUILD_DIR` override the game data and build
-directories. `tools/bringup.sh` is the Linux version of `tools/bringup.ps1`
+The scripts use the `linux-arm64-release` build directory on ARM64 machines
+and `linux-amd64-release` otherwise. `PF_GAME_ROOT` and `PF_BUILD_DIR`
+override the game data and build directories. `tools/bringup.sh` is the Linux version of `tools/bringup.ps1`
 (set `REXGLUE` to the SDK's `bin/rexglue` if it is not on `PATH`).
 
 `tools\run_detached.cmd [seconds]` runs the same thing in a detached process,
