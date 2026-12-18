@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <rex/cvar.h>
 #include <rex/rex_app.h>
 
 class PuzzleFighterApp : public rex::ReXApp {
@@ -16,9 +17,19 @@ class PuzzleFighterApp : public rex::ReXApp {
         PPCImageConfig));
   }
 
+  // Report the full (purchased) XBLA license. The SDK's license_mask
+  // defaults to 0, which XBLA titles read as the trial: this game then shows
+  // "Unlock Full Game" and locks modes such as Training. A value given on the
+  // command line or in a config file still wins.
+  void OnPreSetup(rex::RuntimeConfig& config) override {
+    (void)config;
+    if (rex::cvar::GetFlagSource("license_mask") == rex::cvar::Source::kDefault) {
+      rex::cvar::SetFlagByName("license_mask", "4294967295");  // all licenses
+    }
+  }
+
   // Override virtual hooks for customization:
   // void OnPostInitLogging() override {}
-  // void OnPreSetup(rex::RuntimeConfig& config) override {}
   // void OnLoadXexImage(std::string& xex_image) override {}
   // void OnPostLoadXexImage() override {}
   // void OnPostSetup() override {}
